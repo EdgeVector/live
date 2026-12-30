@@ -99,6 +99,41 @@ async function main() {
   await waitFor('message after reconnect', () => b.next(), (seen) => seen.some((e) => e.set && e.set.cursor && e.set.cursor.x === 9));
   note('reconnect restores presence and sealed messages', true);
 
+  const big = 'x'.repeat(1900);
+  a.set('a1', big);
+  a.set('a2', big);
+  a.set('a3', big);
+  const heardBig = await waitFor('B hears the split batch', () => b.next(), (seen) => {
+    const got = Object.assign({}, ...seen.filter((e) => e.set).map((e) => e.set));
+    return got.a1 === big && got.a2 === big && got.a3 === big;
+  });
+  const aFrames = room.seen.filter((row) => row.dir === 'in' && row.text.includes('"t":"m"'));
+  note('batched values stay inside the 6000-character room limit', aFrames.every((row) => row.text.length <= 6000) && a.open);
+  note('split batch still delivers every named value', heardBig.seen.some((e) => e.set && e.set.a3 === big));
+
+  const dropId = [...room.members()].find((m) => m.key === keys.a).id;
+  const droppedAt = Date.now();
+  room.drop(dropId);
+  await waitFor('A dropped before leave', () => a.next(), (_e, batch) => batch.live && !batch.open);
+  a.leave();
+  await a.join();
+  await waitFor('A rejoined after leave during backoff', () => a.next(), (_e, batch) => batch.open);
+  await waitFor('B sees the rejoined A', () => b.next(), (seen) => seen.some((e) => e.people && e.people.some((p) => p.key === keys.a)));
+  while (Date.now() - droppedAt < 1500) await a.next();
+  note('leave during reconnect backoff leaves one membership', [...room.members()].filter((m) => m.key === keys.a).length === 1 && a.open);
+
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  const lateKey = hex64();
+  const late = await openLive({
+    url: room.url, database, signJoin: signer(lateKey), readKey: () => pending, waitMs: 4000,
+  });
+  const joining = late.join();
+  late.leave();
+  release(readKey);
+  await joining;
+  note('leave during join setup does not open a socket', !late.live && !late.open && ![...room.members()].some((m) => m.key === lateKey));
+
   a.leave();
   b.leave();
   legacy.leave();

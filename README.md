@@ -82,7 +82,8 @@ Sealing, unchanged from the current PartiPull client:
 - AES-GCM, 12-byte IV, AAD `` `${database}.${conn}.${seq}` ``
 - Sequence numbers start at 1 and must strictly increase per connection (`s > last`)
 - Newest values go out at most every 100 ms
-- A dropped socket reconnects with backoff `min(30000, 500 * 2^tries)` ms. Close code 4001 means not a member: stop
+- Each client frame stays at most 6000 characters, the room's `MOST_CHARS` limit. A batch that would exceed it is split across later frames
+- A dropped socket reconnects with backoff `min(30000, 500 * 2^tries)` ms. Close code 4001 means not a member: stop. `leave()` cancels a pending reconnect and a join still waiting on `readKey`
 
 ### Protocol version
 
@@ -104,7 +105,7 @@ A sealed body whose `v` is present and not `1` is dropped after the sequence is 
 node scripts/smoke.mjs
 ```
 
-Two Live clients and one legacy-protocol client share a local harness of the room: presence, sealed messages both ways, the version field, replay rejection, and reconnect.
+Two Live clients and one legacy-protocol client share a local harness of the room: presence, sealed messages both ways, the version field, replay rejection, reconnect, split batches under the 6000-character limit, and leave during backoff or join setup.
 
 ## Later: PartiPull switch
 

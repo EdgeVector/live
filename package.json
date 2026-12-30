@@ -26,6 +26,6 @@
   },
   "scripts": {
     "smoke": "node scripts/smoke.mjs",
-    "check": "node --check index.mjs && node --check src/bytes.mjs && node --check src/seal.mjs && node --check src/session.mjs && node --check scripts/ws.mjs && node --check scripts/room.mjs && node --check scripts/legacy.mjs && node --check scripts/smoke.mjs"
+    "check": "node --check index.mjs && node --check src/bytes.mjs && node --check src/pack.mjs && node --check src/seal.mjs && node --check src/session.mjs && node --check scripts/ws.mjs && node --check scripts/room.mjs && node --check scripts/legacy.mjs && node --check scripts/smoke.mjs"
   }
 }
