@@ -1,0 +1,31 @@
+{
+  "name": "@lastdb/live",
+  "version": "0.1.0",
+  "description": "LastDB live channel: what is happening right now on a shared database.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EdgeVector/live.git"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "smoke": "node scripts/smoke.mjs",
+    "check": "node --check index.mjs && node --check src/bytes.mjs && node --check src/pack.mjs && node --check src/seal.mjs && node --check src/session.mjs && node --check scripts/ws.mjs && node --check scripts/room.mjs && node --check scripts/legacy.mjs && node --check scripts/smoke.mjs"
+  }
+}
